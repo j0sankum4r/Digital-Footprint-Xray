@@ -83,6 +83,27 @@
     if (bio) for (const k of ['email', 'phone', 'address']) if (bio[k]) { pen += W[k]; hit.push(k); }
     return { value: Math.max(0, 100 - pen), penalty: pen, hit };
   }
-  const api = { parseExif, buildSyntheticApp1, injectApp1, scanBio, score, WEIGHTS: W };
+  function buildJsonReport(photo, bio) {
+    const s = score(photo, bio);
+    return {
+      version: 1,
+      score: s.value,
+      penalty: s.penalty,
+      hits: s.hit,
+      photo: photo ? {
+        isJpeg: photo.isJpeg,
+        gps: photo.gps,
+        captureTime: photo.captureTime,
+        make: photo.make,
+        model: photo.model
+      } : null,
+      bio: bio ? {
+        email: bio.email,
+        phone: bio.phone,
+        address: bio.address
+      } : null
+    };
+  }
+  const api = { parseExif, buildSyntheticApp1, injectApp1, scanBio, score, buildJsonReport, WEIGHTS: W };
   if (typeof module !== 'undefined') module.exports = api; else root.XRay = api;
 })(this);
