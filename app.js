@@ -10,6 +10,15 @@
   const names = r => [['gps', 'location tags'], ['captureTime', 'capture time'], ['make', 'device make'], ['model', 'device model']].filter(p => r[p[0]]).map(p => p[1]);
   let file = null, synthetic = false;
 
+  function downloadJson(report, filename) {
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const a = el('a', 'button button-outline', 'Download JSON');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.onclick = () => setTimeout(() => URL.revokeObjectURL(a.href), 0);
+    return a;
+  }
+
   function show(box, res, bad) {
     const s = X.score(bad ? null : res.photo, res.bio); box.replaceChildren(); box.hidden = false;
     box.append(el('div', 'score', s.value + ' / 100'),
@@ -27,6 +36,7 @@
     show(box, { photo: r });
     const f = names(r), c = el('div', 'card ' + (f.length ? '' : 'ok'));
     c.append(el('h4', '', 'Fields found: ' + (f.length ? f.join(', ') : 'none of the supported ones')), el('p', '', (synthetic ? 'Synthetic sample with invented metadata. ' : '') + 'Supported: GPS tag presence, capture time, make, model. Your original is unchanged.'));
+    c.append(downloadJson(X.buildJsonReport(r, null), 'digital-footprint-photo.json'));
     const b = el('button', 'button button-outline', 'Make and verify clean copy'); b.type = 'button'; const out = el('div');
     b.onclick = async () => {
       try {
@@ -45,7 +55,10 @@
   $('profile-text').oninput = () => { $('bio-count').textContent = $('profile-text').value.length; sync(); };
   $('scan-button').onclick = async () => { if (!file) return; await scanPhoto(); $('consent').checked = false; synthetic = false; sync(); };
   $('profile-scan').onclick = () => {
-    show($('profile-result'), { bio: X.scanBio($('profile-text').value) }); $('profile-consent').checked = false; sync();
+    const bio = X.scanBio($('profile-text').value);
+    show($('profile-result'), { bio });
+    $('profile-result').append(downloadJson(X.buildJsonReport(null, bio), 'digital-footprint-bio.json'));
+    $('profile-consent').checked = false; sync();
   };
   $('load-demo-image').onclick = async () => {
     const cv = document.createElement('canvas'); cv.width = 320; cv.height = 220; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 0, 320, 220);

@@ -17,6 +17,9 @@ The fictional clue constellation is a real-time 3D scene (perspective projection
 ## What it checks
 Photo (JPEG/JPG only): presence of GPS tags (coordinates never read or shown), capture time, device make/model. Bio: simple email, phone and possible-address patterns (matched values never shown or stored). The score is an illustrative indicator: 100 minus clue weights (location 30, time 10, device 10, email 15, phone 15, address 15). Higher = fewer supported clues. Not a validated rating.
 
+## JSON export
+After a photo or bio scan, use **Download JSON** to save the boolean findings and illustrative score. The export does not include the original file, file name, bio text, or matched values.
+
 ## Boundaries
 Own or authorized content only. No internet search, scraping, accounts, passwords, OTPs, uploads, analytics, telemetry or storage. It does not prevent fraud or identify anyone. Impact is unmeasured (see docs/DECK_NOTES.md for proposed measures).
 
@@ -32,3 +35,12 @@ Any modern browser to run. Node.js 18+ only if you want to run the unit tests (n
 
 ## Deploy (optional)
 It is a static site. Enable GitHub Pages (Settings > Pages > Deploy from branch > main > root) to get a free live demo link. Live link: [add after enabling]
+
+## Deploy on Vercel
+Import this repository into Vercel and use these settings:
+- Framework Preset: `Other`
+- Root Directory: `/`
+- Build Command: leave empty
+- Output Directory: `.`
+
+`vercel.json` enables clean URLs and security headers. No environment variables or serverless functions are required.
