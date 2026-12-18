@@ -30,6 +30,20 @@
   const err = (box, t, d) => { box.replaceChildren(); box.hidden = false; const c = el('div', 'card err'); c.append(el('h4', '', t), el('p', '', d)); box.append(c); };
   const sync = () => { $('scan-button').disabled = !(file && $('consent').checked) && !synthetic; $('profile-scan').disabled = !($('profile-consent').checked && $('profile-text').value.trim()); };
 
+  $('demo-login-open').onclick = () => {
+    const button = $('demo-login-open');
+    const status = $('demo-login-status');
+    if (button.getAttribute('aria-pressed') === 'true') {
+      button.setAttribute('aria-pressed', 'false');
+      button.innerHTML = 'Demo Login <b>↗</b>';
+      status.textContent = 'No account required';
+      return;
+    }
+    button.setAttribute('aria-pressed', 'true');
+    button.innerHTML = 'Demo Active <b>✓</b>';
+    status.textContent = 'Demo session active';
+  };
+
   async function scanPhoto() {
     const box = $('result'), r = X.parseExif(new Uint8Array(await file.arrayBuffer()));
     if (!r.isJpeg) return err(box, 'This file could not be read', 'Only JPEG/JPG is supported (not PNG, HEIC, WebP). Try a .jpg file.');
